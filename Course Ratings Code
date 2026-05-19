@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Course Rating</title>
+
+<!-- Google Font: Poppins -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        text-align: center;
+        padding: 40px;
+        background-color: #ffffff;
+        color: #4A6567;
+    }
+
+    h2 {
+        color: #4A6567;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+
+    .stars span {
+        font-size: 48px;
+        cursor: pointer;
+        color: #ccc;
+        transition: 0.2s;
+    }
+
+    .stars span:hover {
+        transform: scale(1.15);
+    }
+
+    .stars span.selected {
+        color: #EB5E27;
+    }
+
+    #submitBtn {
+        margin-top: 25px;
+        padding: 12px 28px;
+        font-size: 16px;
+        font-weight: 600;
+        background-color: #EB5E27;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    #submitBtn:disabled {
+        background-color: #cccccc;
+        cursor: not-allowed;
+    }
+
+    #submitBtn:hover:not(:disabled) {
+        background-color: #d65322;
+    }
+
+    #message {
+        margin-top: 20px;
+        font-size: 18px;
+        font-weight: 600;
+        color: #4A6567;
+    }
+</style>
+</head>
+
+<body>
+
+<h2>How would you rate this course?</h2>
+
+<!-- Hidden course name field -->
+<input type="hidden" id="course-name" value="Planning & Organisation">
+
+<div class="stars">
+    <span data-value="1">&#9733;</span>
+    <span data-value="2">&#9733;</span>
+    <span data-value="3">&#9733;</span>
+    <span data-value="4">&#9733;</span>
+    <span data-value="5">&#9733;</span>
+</div>
+
+<button id="submitBtn" disabled>Submit Rating</button>
+
+<div id="message"></div>
+
+<script>
+let selectedRating = 0;
+
+// star selection logic
+document.querySelectorAll('.stars span').forEach(star => {
+    star.addEventListener('click', function () {
+        selectedRating = this.getAttribute('data-value');
+
+        document.querySelectorAll('.stars span').forEach(s => s.classList.remove('selected'));
+        this.classList.add('selected');
+
+        document.getElementById('submitBtn').disabled = false;
+    });
+});
+
+// submit rating
+document.getElementById('submitBtn').addEventListener('click', function () {
+
+    const courseName = document.getElementById("course-name").value;
+
+    fetch("https://default36cdaeacb69e4f8b9b592729b87220.f5.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/991fe6502cd249ba8c962f3e5e31780f/triggers/manual/paths/invoke?api-version=1", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            rating: selectedRating,
+            user: "",
+            course: courseName
+        })
+    })
+    .then(response => {
+        document.getElementById("message").innerText = "Thank you! Your rating has been submitted.";
+        document.getElementById("submitBtn").disabled = true;
+    })
+    .catch(error => {
+        document.getElementById("message").innerText = "Something went wrong. Please try again.";
+    });
+});
+</script>
+
+</body>
+</html>
